@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>미야코지마 3박4일 · 22개월 아기 동반 (최종 조정판)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root{
+    --d1:#e74c3c; --d2:#2980b9; --d3:#27ae60; --d4:#8e44ad;
+    --ink:#1f2933; --sub:#5b6672; --bg:#f6f8fa;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Segoe UI',sans-serif;color:var(--ink);background:var(--bg)}
+  .wrap{max-width:1040px;margin:0 auto;padding:28px 18px 70px}
+  h1{font-size:1.7rem;margin:0 0 6px}
+  .meta{color:var(--sub);font-size:.95rem;line-height:1.7;margin-bottom:14px}
+  .meta b{color:var(--ink)}
+  #map{height:440px;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.12);margin:16px 0 8px;z-index:0}
+  .maplegend{font-size:.85rem;color:var(--sub);margin-bottom:26px}
+  .maplegend span{display:inline-block;margin-right:14px}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+  .alert{border-radius:12px;padding:14px 16px;margin:14px 0;font-size:.93rem;line-height:1.7}
+  .alert-red{background:#fdecea;border-left:5px solid #e74c3c}
+  .alert-amber{background:#fef6e0;border-left:5px solid #e0a800}
+  .day{background:#fff;border-radius:14px;padding:20px 22px;margin:20px 0;box-shadow:0 1px 6px rgba(0,0,0,.07);border-top:5px solid #ccc}
+  .day h2{margin:0 0 2px;font-size:1.25rem}
+  .day .theme{color:var(--sub);font-size:.9rem;margin-bottom:12px}
+  .tl{list-style:none;margin:0;padding:0}
+  .tl li{display:flex;gap:12px;padding:7px 0;border-bottom:1px dashed #e6eaee;font-size:.96rem;line-height:1.6}
+  .tl li:last-child{border-bottom:none}
+  .tl .t{flex:0 0 88px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
+  .tl .baby{display:block;font-size:.85rem;color:#b25b00;margin-top:2px}
+  .gbtn{display:inline-block;margin-top:14px;padding:9px 14px;background:#222;color:#fff;text-decoration:none;border-radius:8px;font-size:.9rem}
+  .planb{margin-top:14px;background:#f4f7fa;border:1px dashed #b8c4cf;border-radius:10px;padding:12px 14px;font-size:.9rem;line-height:1.7}
+  .planb h3{margin:0 0 6px;font-size:.95rem;color:#34495e}
+  .planb .row{display:flex;gap:8px;padding:4px 0}
+  .planb .ico{flex:0 0 22px}
+  .planb b.spot{color:#1f2933}
+  .food{margin-top:14px;background:#fff8f0;border:1px solid #f0d5b8;border-radius:10px;padding:12px 14px;font-size:.9rem;line-height:1.7}
+  .food h3{margin:0 0 6px;font-size:.95rem;color:#b25b00}
+  .food .row{display:flex;gap:8px;padding:4px 0}
+  .food .ico{flex:0 0 22px}
+  .food a{color:#1a5da6;text-decoration:none;font-weight:700}
+  .food a:hover{text-decoration:underline}
+  .food .tb{display:inline-block;background:#ffe3c2;color:#8a4b00;border-radius:4px;padding:0 6px;font-size:.78rem;font-weight:700;margin-left:4px;vertical-align:1px}
+  .rsv{display:inline-block;background:#dff3e3;color:#1e7a35;border:1px solid #a9d9b4;border-radius:4px;padding:0 6px;font-size:.78rem;font-weight:700;margin-left:4px;vertical-align:1px}
+  .daymap{height:300px;border-radius:10px;margin:14px 0 4px;box-shadow:0 1px 5px rgba(0,0,0,.1);z-index:0}
+  .tips{background:#fff;border-radius:14px;padding:20px 22px;margin:26px 0;box-shadow:0 1px 6px rgba(0,0,0,.07)}
+  .tips h2{margin:0 0 10px;font-size:1.15rem}
+  .tips ul{margin:0;padding-left:20px;line-height:1.85;font-size:.94rem}
+  .review{background:#fff;border-radius:14px;padding:20px 22px;margin:8px 0 26px;box-shadow:0 1px 6px rgba(0,0,0,.07)}
+  .review h2{margin:0 0 10px;font-size:1.15rem}
+  .review table{width:100%;border-collapse:collapse;font-size:.9rem}
+  .review th,.review td{padding:8px 10px;border-bottom:1px solid #eef1f4;text-align:left;vertical-align:top;line-height:1.55}
+  .review th{background:#f2f5f8;white-space:nowrap}
+  .badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:.78rem;font-weight:700;color:#fff;white-space:nowrap}
+  .b-red{background:#e74c3c}.b-amber{background:#e0a800}.b-blue{background:#2980b9}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>미야코지마 3박4일 · 22개월 아기 동반 일정 (최종 조정판)</h1>
+  <p class="meta">
+    <b>도착:</b> 시모지시마공항(SHI) 11:00 (인천발 국제선) ·
+    <b>귀국:</b> 4일차 12:00 국제선 출발 ·
+    <b>숙소:</b> Canopy by Hilton Okinawa Miyako Island Resort ·
+    <b>구성:</b> 부부 + 22개월 남아<br>
+    원칙: <b>물놀이는 오전과 늦은 오후</b>(7월 한낮 UV·더위 회피) · <b>낮잠(대략 12:30~15:00)은 매일 확보</b> · 하루 핵심 스팟은 1~2곳만
+  </p>
+
+  <div class="alert alert-amber">
+    <b>7월 말 유의:</b> 태풍 시즌입니다. 출발 전 일본 기상청(JMA) 태풍 정보를 확인하고, 해변은 적조·해파리 깃발 안내를 따르세요. 17END는 <b>간조 시간대</b>에 모래톱이 드러나므로 당일 조석표를 확인하면 좋습니다(수영 금지 구역, 사진용).
+  </div>
+
+  <div id="map"></div>
+  <p class="maplegend">
+    <span><i class="dot" style="background:var(--d1)"></i>1일차 시모지·이라부</span>
+    <span><i class="dot" style="background:var(--d2)"></i>2일차 마에하마·쿠리마</span>
+    <span><i class="dot" style="background:var(--d3)"></i>3일차 이무갸·북부</span>
+    <span><i class="dot" style="background:var(--d4)"></i>4일차 공항</span>
+    <span><i class="dot" style="background:#fff;border:2px solid #7f8c9b;width:8px;height:8px"></i>플랜 B 후보지</span>
+    <span><i class="dot" style="background:#e67e22"></i>식당·간식</span>
+    · 선은 실제 도로 기준 주행 경로(OSRM). 인터넷 연결이 없으면 점선(직선)으로 표시됩니다. 내비게이션은 각 일자의 Google 지도 버튼 이용.
+  </p>
+
+  <section class="day" style="border-top-color:var(--d1)">
+    <h2>1일차 — 도착 · 시모지/이라부 · 장보기 · 체크인</h2>
+    <div class="theme">공항 권역을 먼저 보고, 한낮은 차 이동과 짧은 정차로 버티는 날</div>
+    <ol class="tl">
+      <li><span class="t">11:00</span><span>시모지시마공항 도착 → 입국심사·수하물·렌터카 수속<span class="baby">👶 카시트 장착 확인, 간식·수분 보충</span></span></li>
+      <li><span class="t">12:15</span><span>이라부섬 점심 — 소바·정식류, 주차 쉬운 곳 우선</span></li>
+      <li><span class="t">13:20</span><span>시모지섬 해안 드라이브 — 아이가 자면 낮잠을 방해하지 않고 계속 이동</span></li>
+      <li><span class="t">13:45</span><span><b>17END (추천)</b> — 간조·맑은 날에 사진 10~15분. 조건이 나쁘면 아래 플랜 B의 사와다노하마로 교체<span class="baby">👶 그늘 없음. 덥거나 바람 강하면 차에서 바로 철수</span></span></li>
+      <li><span class="t">14:20</span><span>도리이케 — 숲길 왕복 10~15분<span class="baby">👶 유모차보다 아기띠, 난간 부근 손잡기</span></span></li>
+      <li><span class="t">15:00</span><span>이라부대교 → 히라라 방면 산에이/드러그스토어 장보기<span class="baby">👶 아기용품(기저귀·수영기저귀·이유식)은 <b>니시마츠야 이온타운 미야코미나미점</b>(西松屋, ~20:00)이 전문 — 산에이에서 차 5분</span></span></li>
+      <li><span class="t">16:00</span><span>Canopy 체크인 · 짐 정리 · 객실 휴식</span></li>
+      <li><span class="t">17:00</span><span>호텔 수영장 또는 선셋비치 30~40분</span></li>
+      <li><span class="t">18:00</span><span>이른 저녁 — 호텔 내 추천, 기력 있으면 아래 식당 후보(타이요우·SORA)도 차 7분</span></li>
+      <li><span class="t">20:00</span><span>아이 취침</span></li>
+    </ol>
+    <div class="daymap" id="dmap1"></div>
+    <div class="food">
+      <h3>🍴 식당 후보 (1일차 점심 — 이라부섬)</h3>
+      <div class="row"><span class="ico">🍜</span><span><a href="https://www.google.com/maps/search/?api=1&query=%E4%BC%8A%E8%89%AF%E9%83%A8%E3%81%9D%E3%81%B0%E3%81%8B%E3%82%81" target="_blank" rel="noopener">이라부소바 카메 (伊良部そば かめ)</a><span class="tb">타베로그 이라부 소바 최상위</span> — 가다랑어 육수 수제면 미야코소바, 옛 민가 개조라 아기 데리고 편안. 주말 웨이팅 있음, 12시 전 도착 권장</span></div>
+      <div class="row"><span class="ico">🐟</span><span><a href="https://www.google.com/maps/search/?api=1&query=%E3%81%8A%E3%83%BC%E3%81%B0%E3%82%93%E3%81%BE%E3%81%84%E9%A3%9F%E5%A0%82" target="_blank" rel="noopener">오반마이 식당 (おーばんまい食堂)</a> — 사라하마 항구 어협 직영, 그날 잡은 생선 덮밥·정식. 회전 빠르고 캐주얼</span></div>
+      <div class="row"><span class="ico">🍕</span><span><a href="https://www.google.com/maps/search/?api=1&query=soraniwa%20hotel%20and%20cafe%20%E4%BC%8A%E8%89%AF%E9%83%A8" target="_blank" rel="noopener">소라니와 (soraniwa)</a> — 이라부대교 전망 카페 레스토랑. 웨이팅 시 뷰 좋은 대안</span></div>
+      <div class="row"><span class="ico">🍩</span><span><b>간식:</b> <a href="https://www.google.com/maps/search/?api=1&query=%E3%81%AA%E3%81%8B%E3%82%86%E3%81%8F%E3%81%84%E5%95%86%E5%BA%97" target="_blank" rel="noopener">나카유쿠이 상점 (なかゆくい商店)</a> — 자색고구마 사타안다기(오키나와 도넛), 갓 튀긴 것 하나씩 들고 차로</span></div>
+      <div class="row"><span class="ico">🏨</span><span><b>저녁 ① (추천)</b> 캐노피 호텔 내 레스토랑 — 도착일은 이동 없이 마무리. 4개 레스토랑·바비큐가 있어 선택지 충분, 체크인 때 바로 예약</span></div>
+      <div class="row"><span class="ico">🍱</span><span><b>저녁 ②</b> <a href="https://maps.app.goo.gl/HjcMVhtghURPBAzD6" target="_blank" rel="noopener">우나기 타이요우 (うなぎ たいよう)</a> — 호텔에서 차 7분, 여독 푸는 장어덮밥. 웨이팅 기니 전화 확인 후 방문</span></div>
+      <div class="row"><span class="ico">🍝</span><span><b>저녁 ③</b> <a href="https://www.google.com/maps/search/?api=1&query=SORA%20%E5%AE%AE%E5%8F%A4%E5%B3%B6%20%E3%83%91%E3%82%B9%E3%82%BF%20%E3%81%8B%E3%81%8D%E6%B0%B7" target="_blank" rel="noopener">SORA 미야코지마</a> — 파이나가마 공원 앞 파스타·빙수 카페(2025년 오픈). 캐주얼해서 아기 동반 부담 없음, 저녁 영업시간은 당일 확인</span></div>
+    </div>
+    <div class="planb">
+      <h3>🃏 플랜 B</h3>
+      <div class="row"><span class="ico">🏖️</span><span><b>17END 조건이 나쁘면(만조·흐림):</b> <b class="spot">사와다노하마</b>로 교체 — 17END에서 5분, 바위섬 점점이 뜬 잔잔한 해변에서 15~20분</span></div>
+      <div class="row"><span class="ico">☀️</span><span><b>너무 더우면:</b> 17END·도리이케 둘 중 하나만 하고 바로 장보기·호텔로 이동</span></div>
+      <div class="row"><span class="ico">😴</span><span><b>아이가 차에서 깊게 자면:</b> 관광 정차를 포기하고 이라부섬 드라이브 후 호텔로 직행</span></div>
+      <div class="row"><span class="ico">⏰</span><span><b>휴식이 일찍 끝나면:</b> 파이나가마 비치 또는 호텔 수영장</span></div>
+    </div>
+    <a class="gbtn" href="https://www.google.com/maps/dir/?api=1&origin=24.8267,125.1447&destination=24.7878,125.2772&waypoints=24.8360,125.1745%7C24.8496,125.1445%7C24.8215,125.1320%7C24.8005,125.2880&travelmode=driving" target="_blank" rel="noopener">Google 지도에서 운전 경로 열기</a>
+    <span style="display:inline-block;margin-left:8px;font-size:.8rem;color:#5b6672">공항→카메(점심)→17END→도리이케→산에이→호텔 · 좌표 기반이라 검색 실패 없음</span>
+  </section>
+
+  <section class="day" style="border-top-color:var(--d2)">
+    <h2>2일차 — 요나하 마에하마 · 쿠리마섬</h2>
+    <div class="theme">메인 해변 데이: 오전 물놀이 → 카페 휴식 → 낮잠 → 이른 저녁</div>
+    <ol class="tl">
+      <li><span class="t">07:00</span><span>조식</span></li>
+      <li><span class="t">08:15</span><span>출발</span></li>
+      <li><span class="t">08:35</span><span>요나하 마에하마 비치 물놀이<span class="baby">👶 45분 놀이 + 15분 그늘 휴식을 반복, 총 90분 전후</span></span></li>
+      <li><span class="t">10:20</span><span>샤워·정리 → 쿠리마대교</span></li>
+      <li><span class="t">10:45</span><span>류구조 전망대 10~15분만<span class="baby">👶 계단은 부모 교대로, 오래 머물지 않음</span></span></li>
+      <li><span class="t">11:05</span><span>쿠리마섬 카페에서 에어컨·음료 휴식 — 영업 중인 곳을 당일 확인</span></li>
+      <li><span class="t">11:40</span><span>점심 — 쿠리마섬 또는 마에하마 인근</span></li>
+      <li><span class="t">12:40</span><span>호텔 복귀 → <b>낮잠·휴식 13:00~15:00</b></span></li>
+      <li><span class="t">15:30</span><span>호텔 수영장·키즈 플레이그라운드</span></li>
+      <li><span class="t">17:30</span><span>히라라 시내 이른 저녁</span></li>
+      <li><span class="t">19:30</span><span>호텔 복귀 → 아이 취침 준비</span></li>
+    </ol>
+    <div class="daymap" id="dmap2"></div>
+    <div class="food">
+      <h3>🍴 식당 후보 (2일차)</h3>
+      <div class="row"><span class="ico">🍤</span><span><b>점심 ①</b> <a href="https://www.google.com/maps/search/?api=1&query=%E3%81%BF%E3%82%83%E3%80%9C%E3%81%8F%E5%95%86%E5%BA%97%20%E5%AE%AE%E5%8F%A4%E5%B3%B6" target="_blank" rel="noopener">먀쿠 상점 (みゃ〜く商店)</a><span class="rsv">예약: 전화(저녁은 예약제)</span> — 미야코산 차새우 텐동 전문(체조 금메달리스트 모리스에 신지 운영). 쿠리마→호텔 귀가 동선상, 시마노에키 맞은편. <b>11:30~14:30, 화·수 휴무</b>(이날 목요일이라 OK)</span></div>
+      <div class="row"><span class="ico">🥭</span><span><b>점심 ②</b> <a href="https://www.google.com/maps/search/?api=1&query=%E6%A5%BD%E5%9C%92%E3%81%AE%E6%9E%9C%E5%AE%9F%20%E6%9D%A5%E9%96%93%E5%B3%B6" target="_blank" rel="noopener">라쿠엔노 카지츠 (楽園の果実)</a> — 쿠리마섬 농원 직영, 식사+명물 망고 파르페를 한 곳에서</span></div>
+      <div class="row"><span class="ico">🍔</span><span><b>점심 ③</b> <a href="https://www.google.com/maps/search/?api=1&query=Blue%20Turtle%20%E4%B8%8E%E9%82%A3%E8%A6%87%E5%89%8D%E6%B5%9C" target="_blank" rel="noopener">블루 터틀 (Blue Turtle)</a> — 마에하마 비치 바로 옆 테라스 레스토랑, 물놀이 후 이동 제로</span></div>
+      <div class="row"><span class="ico">🧃</span><span><b>간식:</b> <a href="https://www.google.com/maps/search/?api=1&query=AOSORA%20PARLOR%20%E6%9D%A5%E9%96%93%E5%B3%B6" target="_blank" rel="noopener">아오조라 파라 (AOSORA PARLOR)</a> — 쿠리마섬 스무디 스탠드, 전망대 후 쿨다운</span></div>
+      <div class="row"><span class="ico">🍲</span><span><b>저녁 ① (추천)</b> <a href="https://www.google.com/maps/search/?api=1&query=%E5%B3%B6%E3%81%A8%E3%81%86%E3%81%B5%20%E6%98%A5%E3%81%8A%E3%81%B0%E3%81%81%E9%A3%9F%E5%A0%82" target="_blank" rel="noopener">섬두부 봄할머니 식당 (島とうふ 春おばぁ食堂)</a><span class="rsv">예약: 핫페퍼 넷예약</span> — 전국 두부품평회 1위 수제 섬두부, 유시도후·두부 정식. 순하고 부드러워 <b>22개월 아이 저녁으로 최적</b>. 17:00 오픈</span></div>
+      <div class="row"><span class="ico">🥞</span><span><b>저녁 ②</b> <a href="https://www.google.com/maps/search/?api=1&query=%E5%B3%B6%E3%81%AE%E9%89%84%E6%9D%BF%E3%81%8A%E5%A5%BD%E3%81%BF%E7%84%BC%E3%81%8D%20%E3%81%BC%E3%81%B6%E3%82%8A" target="_blank" rel="noopener">시마노 텟판 오코노미야키 보부리 (ぼぶり)</a><span class="tb">타베로그 3.4</span><span class="rsv">예약: 전화</span> — 미야코규·섬채소 오코노미야키, 자색고구마 핑크소스는 여기뿐. 19시엔 만석 → 17:30 입장·예약 권장. 철판 좌석은 아이 손 조심</span></div>
+      <div class="row"><span class="ico">🎶</span><span><b>저녁 ③</b> <a href="https://www.google.com/maps/search/?api=1&query=%E9%83%B7%E5%AE%B6%20%E5%AE%AE%E5%8F%A4%E5%B3%B6" target="_blank" rel="noopener">고야 (郷家)</a><span class="rsv">예약: 전화</span> — 오키나와 가정식+저녁 민요 라이브(18:30~), 아이들이 좋아하는 분위기. 예약 필수</span></div>
+      <div class="row"><span class="ico">🍱</span><span><b>저녁 ④</b> <a href="https://maps.app.goo.gl/HjcMVhtghURPBAzD6" target="_blank" rel="noopener">우나기 타이요우 (うなぎ たいよう)</a> — 히라라 시내 장어덮밥 전문, 보양식 코스. 인기점이라 웨이팅 김 — 예약 가능 여부는 전화로 확인 후 방문 권장. 부드러운 장어라 아이도 먹기 좋음</span></div>
+    </div>
+    <div class="planb">
+      <h3>🃏 플랜 B</h3>
+      <div class="row"><span class="ico">🌧️</span><span><b>비·강풍:</b> 마에하마 시간을 줄이고 카페·시내 실내 일정으로 전환</span></div>
+      <div class="row"><span class="ico">😴</span><span><b>귀가길에 아이가 잠들면:</b> 추가 관광 없이 그대로 호텔로 복귀</span></div>
+      <div class="row"><span class="ico">⏰</span><span><b>낮잠이 일찍 끝나면:</b> 파이나가마 비치 또는 미야코 신사·시내 산책</span></div>
+    </div>
+    <a class="gbtn" href="https://www.google.com/maps/dir/?api=1&origin=24.7878,125.2772&destination=24.7878,125.2772&waypoints=24.7348,125.2629%7C24.7254,125.2465%7C24.7235,125.2410%7C24.7975,125.2695&travelmode=driving" target="_blank" rel="noopener">Google 지도에서 운전 경로 열기</a>
+    <span style="display:inline-block;margin-left:8px;font-size:.8rem;color:#5b6672">호텔→마에하마→류구조 전망대→쿠리마(카페·점심)→먀쿠상점→호텔</span>
+  </section>
+
+  <section class="day" style="border-top-color:var(--d3)">
+    <h2>3일차 — 이무갸 · 호텔 휴식 · 해중공원 · 이케마대교 · 메인 디너</h2>
+    <div class="theme">오전 남부, 한낮 호텔, 오후 북부. 유키시오·별 보기는 플랜 B로 돌려 과밀도를 낮춘 날</div>
+    <ol class="tl">
+      <li><span class="t">07:00</span><span>조식</span></li>
+      <li><span class="t">08:10</span><span>출발</span></li>
+      <li><span class="t">08:35</span><span>이무갸 마린가든 — 얕은 안쪽에서 물고기 구경·짧은 물놀이<span class="baby">👶 산호·바위 바닥. 아쿠아슈즈 필수, 전망 산책로는 부모 교대</span></span></li>
+      <li><span class="t">10:15</span><span>선택: 우에노 독일문화촌 놀이터 또는 시기라 비치 산책 20~30분<span class="baby">👶 바다거북 관찰은 보장되지 않으므로 기대하지 않고 산책 중심</span></span></li>
+      <li><span class="t">11:00</span><span>시기라 권역 이른 점심</span></li>
+      <li><span class="t">12:15</span><span>호텔 복귀 → <b>낮잠·휴식 12:30~14:45</b></span></li>
+      <li><span class="t">15:00</span><span>북부 출발</span></li>
+      <li><span class="t">15:35</span><span><b>미야코지마 해중공원</b> — 창 너머 바닷속 관찰<span class="baby">👶 6세 미만 무료. 17:00 폐장, 최종 입장 16:45</span></span></li>
+      <li><span class="t">16:35</span><span>이케마대교 왕복 드라이브 — 컨디션 좋으면 10~15분만 정차</span></li>
+      <li><span class="t">17:20</span><span>히라라 방면 이동</span></li>
+      <li><span class="t">18:00</span><span>여행의 메인 디너 — 미야코규 등, 개별실·키즈체어 예약 권장</span></li>
+      <li><span class="t">19:30</span><span>기념품 최종 쇼핑 → 호텔 복귀, 귀국 짐 정리</span></li>
+      <li><span class="t">20:00</span><span>아이 취침 (다음날 06:45 기상 — 이 밤은 정시 취침 엄수)</span></li>
+    </ol>
+    <div class="daymap" id="dmap3"></div>
+    <div class="food">
+      <h3>🍴 식당 후보 (3일차)</h3>
+      <div class="row"><span class="ico">🍣</span><span><b>점심 ① (추천)</b> <a href="https://www.google.com/maps/search/?api=1&query=%E3%81%8A%E3%81%B5%E3%81%8F%E3%82%8D%E4%BA%AD%20%E5%AE%AE%E5%8F%A4%E5%B3%B6" target="_blank" rel="noopener">오후쿠로테이 (おふくろ亭)</a><span class="rsv">예약: 전화·핫페퍼</span> — 우에노의 향토요리 인기집, 미야코규 스시가 명물. 이무갸에서 차 5분, 가정식이라 아이 먹을 것 많음. 주차장 만차가 잦으니 11:30 전 도착</span></div>
+      <div class="row"><span class="ico">🏝️</span><span><b>점심 ②</b> 시기라 리조트 구역 내 레스토랑 — 키즈 대응·주차 무난, 이무갸에서 가장 가까운 백업</span></div>
+      <div class="row"><span class="ico">🥭</span><span><b>간식 ①:</b> <a href="https://www.google.com/maps/search/?api=1&query=%E3%83%A6%E3%83%BC%E3%83%88%E3%83%94%E3%82%A2%E3%83%95%E3%82%A1%E3%83%BC%E3%83%A0%E5%AE%AE%E5%8F%A4%E5%B3%B6" target="_blank" rel="noopener">유토피아 팜 (ユートピアファーム宮古島)</a> — 우에노 농원 카페, 망고 파르페·부겐빌레아 온실. 점심 후 디저트 코스</span></div>
+      <div class="row"><span class="ico">🍦</span><span><b>간식 ②:</b> 유키시오 제염소 소금 소프트아이스크림 — 오후 북부 코스 플랜 B와 연동</span></div>
+      <div class="row"><span class="ico">🥩</span><span><b>메인 디너 ① (추천)</b> <a href="https://www.google.com/maps/search/?api=1&query=%E7%84%BC%E8%82%89%E3%81%AA%E3%81%8B%E3%81%8A%20%E5%AE%AE%E5%8F%A4%E5%B3%B6" target="_blank" rel="noopener">야키니쿠 나카오 (焼肉なかお)</a><span class="tb">타베로그 3.3</span><span class="rsv">예약: 전화·핫페퍼·AutoReserve</span> — 미야코규 전문, 개별실 있어 아이 동반 편함. 17:00 오픈, 오늘 바로 예약 권장</span></div>
+      <div class="row"><span class="ico">🔥</span><span><b>메인 디너 ②</b> <a href="https://www.google.com/maps/search/?api=1&query=%E7%84%BC%E8%82%89%20KAGAMI%20%E5%AE%AE%E5%8F%A4%E5%B3%B6" target="_blank" rel="noopener">야키니쿠 카가미 (KAGAMI)</a><span class="rsv">예약: 전화 (+81-980-79-5129)</span> — 미야코규 숯불구이, 세미 개별실. 히라라 마츠바라(이온타운 근처)라 시내 중심보다 주차 여유. 나카오와 취향 따라 택1</span></div>
+      <div class="row"><span class="ico">🍲</span><span><b>메인 디너 ③</b> 2일차에 못 간 <b>봄할머니 식당</b> 또는 <b>보부리</b> — 둘 다 저녁 영업, 2·3일차 저녁은 자유롭게 맞바꿔도 동선 동일(히라라)</span></div>
+    </div>
+    <div class="planb">
+      <h3>🃏 플랜 B</h3>
+      <div class="row"><span class="ico">🌊</span><span><b>이무갸 상태가 나쁘면:</b> 독일문화촌·카페로 바꾸고 물놀이는 호텔 수영장으로 이동</span></div>
+      <div class="row"><span class="ico">😴</span><span><b>낮잠이 길어지면:</b> 이케마대교를 삭제하고 해중공원만 방문</span></div>
+      <div class="row"><span class="ico">☁️</span><span><b>해중공원 시야가 나쁘거나 임시휴업:</b> 시마지리 맹그로브 보드워크 또는 호텔 자유시간</span></div>
+      <div class="row"><span class="ico">🍦</span><span><b>오후 여유가 생기면:</b> <b class="spot">유키시오(雪塩) 제염소</b> — 해중공원↔이케마대교 동선에서 5분. 화장실+에어컨+소금 소프트아이스크림+기념품을 한 번에 (여름 ~18:00)</span></div>
+      <div class="row"><span class="ico">⭐</span><span><b>별 보기(선택):</b> 아이 20:00 취침 후 <b class="spot">객실 발코니</b>에서, 또는 부모가 교대로 호텔 앞에서 잠깐. 아이를 데리고 나가 취침을 미루는 건 비추(다음날 06:45 기상)</span></div>
+    </div>
+    <a class="gbtn" href="https://www.google.com/maps/dir/?api=1&origin=24.7878,125.2772&destination=24.7878,125.2772&waypoints=24.7208,125.3608%7C24.7300,125.3230%7C%E5%AE%AE%E5%8F%A4%E5%B3%B6%E6%B5%B7%E4%B8%AD%E5%85%AC%E5%9C%92%7C%E6%B1%A0%E9%96%93%E5%A4%A7%E6%A9%8B%7C24.8050,125.2810&travelmode=driving" target="_blank" rel="noopener">Google 지도에서 운전 경로 열기</a>
+    <span style="display:inline-block;margin-left:8px;font-size:.8rem;color:#5b6672">호텔→이무갸→오후쿠로테이(점심)→(낮잠)→해중공원→이케마대교→히라라(디너)→호텔</span>
+  </section>
+
+  <section class="day" style="border-top-color:var(--d4)">
+    <h2>4일차 — 귀국 (12:00 국제선 출발)</h2>
+    <div class="theme">관광 없음. 여유 있게 역산해서 움직이는 날</div>
+    <ol class="tl">
+      <li><span class="t">06:45</span><span>기상·짐 마무리</span></li>
+      <li><span class="t">07:15</span><span>조식 (마지막 리조트 조식 여유 있게)</span></li>
+      <li><span class="t">08:20</span><span>체크아웃</span></li>
+      <li><span class="t">08:40</span><span>호텔 출발 → 공항 방면 주유소에서 급유</span></li>
+      <li><span class="t">09:20</span><span>렌터카 반납 → 셔틀로 공항 이동</span></li>
+      <li><span class="t">09:50</span><span>공항 도착 — 국제선 체크인(2시간 전) 및 출국 수속<span class="baby">👶 수속 후 공항 내 간단 쇼핑·아이 간식. 탑승 전 기저귀 교체</span></span></li>
+      <li><span class="t">12:00</span><span>출발 ✈️ 인천으로</span></li>
+    </ol>
+    <div class="daymap" id="dmap4"></div>
+    <a class="gbtn" href="https://www.google.com/maps/dir/?api=1&origin=24.7878,125.2772&destination=24.8267,125.1447&travelmode=driving" target="_blank" rel="noopener">Google 지도에서 운전 경로 열기</a>
+    <span style="display:inline-block;margin-left:8px;font-size:.8rem;color:#5b6672">호텔→시모지시마공항 직행 (약 30분)</span>
+  </section>
+
+  <div class="tips">
+    <h2>22개월 아기 동반 체크리스트</h2>
+    <ul>
+      <li><b>렌터카 카시트</b> 예약 확인(현지 조달 어려움). 차량 뒷좌석 햇빛 가리개 있으면 좋음.</li>
+      <li><b>수영기저귀·아쿠아슈즈·래시가드·챙 넓은 모자·유아용 선크림</b> — 부족분은 1일차 산에이/드러그스토어에서.</li>
+      <li>7월 미야코지마는 <b>한낮 체감 35℃+, UV 극강</b> → 물놀이는 8~10시 반, 16시 반 이후만. 11~15시는 실내·낮잠.</li>
+      <li>수분 보충: 차에 물·이온음료 상비. 아이 컨디션이 우선 — 일정은 언제든 버릴 수 있게 느슨하게.</li>
+      <li>식당은 아기 의자 없는 곳이 많음 → <b>휴대용 부스터·소독티슈·이유식/간식</b> 지참. 저녁은 17:30 시작.</li>
+      <li>병원: 미야코지마 시내에 종합병원(오키나와현립 미야코병원) 있음. 해외여행자보험 가입 확인.</li>
+      <li>태풍·기상: 출발 전과 매일 아침 JMA(기상청) 확인. 해변은 깃발·해파리 안내 준수.</li>
+      <li><b>미야코지마 해중공원:</b> 현재 공식 안내는 09:00~17:00, 최종 입장 16:45, 6세 미만 무료. 태풍·해상 상황에 따라 임시휴업 또는 시야 저하 가능.</li>
+      <li><b>예비 카드 — 파이나가마 비치:</b> 호텔에서 5분, 얕고 시설 좋은 동네 해변. 일정이 비거나 "가볍게 한 번 더 물놀이" 하고 싶을 때.</li>
+      <li>스나야마 비치와 히가시헨나자키는 이번 일정에서 제외. 아이 동반 시 그늘 부족·도보 부담 대비 효율이 낮음.</li>
+    </ul>
+  </div>
+
+  <div class="tips">
+    <h2>확인한 최신 공식 정보</h2>
+    <ul>
+      <li>미야코지마 해중공원: 09:00~17:00, 최종 입장 16:45, 6세 미만 무료. 태풍·악천후 시 운영 변경 가능.</li>
+      <li>시기라 리조트 공식 안내는 시기라 비치에서 바다거북과 물고기를 만날 수 있다고 소개하지만, 별도의 고정 관람시설이나 관찰 보장은 확인되지 않아 일정에는 산책 선택지로만 반영.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+  var map = L.map('map').setView([24.80, 125.27], 11);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }).addTo(map);
+
+  var C = { d1:'#e74c3c', d2:'#2980b9', d3:'#27ae60', d4:'#8e44ad' };
+
+  var P = {
+    airport:[24.8267,125.1447],
+    irabuLunch:[24.8226,125.1852],
+    end17:[24.8496,125.1445],
+    toriike:[24.8215,125.1320],
+    sanA:[24.8005,125.2880],
+    hotel:[24.7878,125.2772],
+    maehama:[24.7348,125.2629],
+    ryugu:[24.7254,125.2465],
+    imgya:[24.7208,125.3608],
+    shigira:[24.7150,125.3350],
+    kaichu:[24.8955,125.2675],
+    ikema:[24.8860,125.2725],
+    sawada:[24.8380,125.1560],
+    shigiraBeach:[24.7168,125.3355],
+    hirara:[24.8050,125.2810]
+  };
+
+  var days = [
+    {color:C.d1, name:'1일차', pts:[
+      [P.airport,'1일차 ① 시모지시마공항 도착'],
+      [P.irabuLunch,'1일차 ② 이라부섬 점심'],
+      [P.end17,'1일차 ③ 17END (추천, 사진 10~15분)', [24.8435,125.1420]],
+      [P.toriike,'1일차 ④ 도리이케 숲길 산책', [24.8256,125.1386]],
+      [P.sanA,'1일차 ⑤ 산에이 장보기'],
+      [P.hotel,'1일차 ⑥ Canopy 체크인']
+    ]},
+    {color:C.d2, name:'2일차', pts:[
+      [P.hotel,'2일차 ① 호텔 출발'],
+      [P.maehama,'2일차 ② 요나하 마에하마 물놀이'],
+      [P.ryugu,'2일차 ③ 류구조 전망대·쿠리마 카페'],
+      [P.hotel,'2일차 ④ 호텔 낮잠·수영장'],
+      [P.hirara,'2일차 ⑤ 히라라 저녁'],
+      [P.hotel,'2일차 ⑥ 복귀']
+    ]},
+    {color:C.d3, name:'3일차', pts:[
+      [P.hotel,'3일차 ① 호텔 출발'],
+      [P.imgya,'3일차 ② 이무갸 마린가든'],
+      [P.shigiraBeach,'3일차 ③ (선택)시기라 비치·남부 점심'],
+      [P.hotel,'3일차 ④ 호텔 낮잠'],
+      [P.kaichu,'3일차 ⑤ 미야코지마 해중공원'],
+      [P.ikema,'3일차 ⑥ 이케마대교 드라이브'],
+      [P.hirara,'3일차 ⑦ 메인 디너·쇼핑'],
+      [P.hotel,'3일차 ⑧ 복귀']
+    ]},
+    {color:C.d4, name:'4일차', pts:[
+      [P.hotel,'4일차 ① 08:40 호텔 출발'],
+      [P.airport,'4일차 ② 렌터카 반납 → 12:00 출발']
+    ]}
+  ];
+
+  var mainSpots = [
+    [P.airport,'시모지시마공항'],
+    [P.hotel,'Canopy by Hilton'],
+    [P.end17,'17END'],
+    [P.toriike,'도리이케'],
+    [P.maehama,'요나하 마에하마'],
+    [P.imgya,'이무갸 마린가든'],
+    [P.kaichu,'미야코지마 해중공원']
+  ];
+
+  // 플랜 B 후보지 (회색 테두리 마커) — d: 표시할 일차
+  var candSpots = [
+    {ll:[24.8380,125.1560], t:'후보: 사와다노하마 해변 (1일차, 17END 대체)', d:[1]},
+    {ll:[24.9040,125.2580], t:'후보: 유키시오 제염소 (3일차 오후, 동선상 5분)', d:[3]},
+    {ll:[24.8035,125.2330], t:'후보: 이라부대교 포토스팟 (1일차 귀가길)', d:[1]},
+    {ll:[24.7990,125.2760], t:'후보: 파이나가마 비치 (호텔 5분, 예비 물놀이)', d:[1,2]},
+    {ll:[24.7800,125.2855], t:'후보: 니시마츠야 이온타운점 (아기용품, ~20:00)', d:[1]},
+    {ll:[24.7260,125.2370], t:'후보: 나가마하마 비치 (2일차 귀가길)', d:[2]},
+    {ll:[24.7870,125.3050], t:'후보: 미야코지마 열대식물원 (2·3일차 귀가길)', d:[2,3]},
+    {ll:[24.8000,125.2830], t:'후보: 미야코 신사·시내 산책 (2일차 저녁 전)', d:[2]},
+    {ll:[24.7270,125.3240], t:'후보: 우에노 독일문화촌 (3일차 오전)', d:[3]},
+    {ll:[24.8560,125.2660], t:'후보: 시마지리 맹그로브 (3일차 오후 여유 시)', d:[3]}
+  ];
+
+  // 식당·간식 (주황 마커) — d: 표시할 일차
+  var foodSpots = [
+    {ll:[24.8360,125.1745], t:'🍜 이라부소바 카메 (1일차 점심 추천)', d:[1]},
+    {ll:[24.8280,125.1955], t:'🐟 오반마이 식당 (1일차 점심)', d:[1]},
+    {ll:[24.8085,125.1900], t:'🍕 소라니와 (1일차 점심·카페)', d:[1]},
+    {ll:[24.8298,125.1835], t:'🍩 나카유쿠이 상점 (1일차 간식·사타안다기)', d:[1]},
+    {ll:[24.7975,125.2695], t:'🍤 먀쿠 상점 (2일차 점심·차새우 텐동, 화수휴무·예약가능)', d:[2]},
+    {ll:[24.7235,125.2410], t:'🥭 라쿠엔노 카지츠 (2일차 점심·망고)', d:[2]},
+    {ll:[24.7370,125.2635], t:'🍔 블루 터틀 (2일차 점심·마에하마 옆)', d:[2]},
+    {ll:[24.7245,125.2440], t:'🧃 아오조라 파라 (2일차 간식·스무디)', d:[2]},
+    {ll:[24.8045,125.2825], t:'🍲 섬두부 봄할머니 식당 (2일차 저녁 추천·넷예약)', d:[2,3]},
+    {ll:[24.8060,125.2812], t:'🥞 오코노미야키 보부리 (2·3일차 저녁·예약가능)', d:[2,3]},
+    {ll:[24.8025,125.2852], t:'🎶 고야 郷家 (2일차 저녁·민요 라이브·예약필수)', d:[2]},
+    {ll:[24.8000,125.2905], t:'🥩 야키니쿠 나카오 (3일차 메인 디너 추천·예약필수)', d:[3]},
+    {ll:[24.7815,125.2875], t:'🔥 야키니쿠 KAGAMI (3일차 메인 디너·예약가능)', d:[3]},
+    {ll:[24.7300,125.3230], t:'🍣 오후쿠로테이 (3일차 점심 추천·예약가능)', d:[3]},
+    {ll:[24.7350,125.3080], t:'🥭 유토피아 팜 (3일차 간식·망고 파르페)', d:[3]},
+    {ll:[24.8011,125.2797], t:'🍱 우나기 타이요우 (1~3일차 저녁·장어덮밥, 웨이팅 김)', d:[1,2,3]},
+    {ll:[24.7975,125.2745], t:'🍝 SORA 미야코지마 (1일차 저녁·파스타·빙수, 파이나가마 앞)', d:[1]}
+  ];
+
+  function addTiles(m){
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(m);
+  }
+  function drawDayMarkers(m, d){
+    d.pts.forEach(function(p){
+      L.circleMarker(p[0], {radius:7, color:d.color, fillColor:d.color, fillOpacity:1, weight:2})
+        .addTo(m).bindTooltip(p[1], {sticky:true});
+    });
+    return d.pts.map(function(p){ return p[0]; });
+  }
+  function drawLine(m, latlngs, d, dashed){
+    L.polyline(latlngs, {color:d.color, weight:4, opacity:.8, dashArray: dashed ? '6,8' : null})
+      .addTo(m).bindTooltip(d.name + (dashed ? ' (직선 표시 — 경로 서버 연결 실패)' : ' 주행 경로'), {sticky:true});
+  }
+  // 실제 도로 기준 주행 경로 (OSRM) — 실패 시 직선 폴백
+  function drawRoute(d, maps){
+    var coords = d.pts.map(function(p){ var ll = p[2] || p[0]; return ll[1] + ',' + ll[0]; }).join(';');
+    fetch('https://router.project-osrm.org/route/v1/driving/' + coords + '?overview=full&geometries=geojson')
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if(j.code !== 'Ok') throw new Error('route fail');
+        var ll = j.routes[0].geometry.coordinates.map(function(c){ return [c[1], c[0]]; });
+        maps.forEach(function(m){ drawLine(m, ll, d, false); });
+      })
+      .catch(function(){
+        var ll = d.pts.map(function(p){ return p[0]; });
+        maps.forEach(function(m){ drawLine(m, ll, d, true); });
+      });
+  }
+  function drawCand(m, s){
+    L.circleMarker(s.ll, {radius:6, color:'#7f8c9b', fillColor:'#ffffff', fillOpacity:1, weight:2, dashArray:'3,3'})
+      .addTo(m).bindTooltip(s.t, {sticky:true});
+  }
+  function drawFood(m, s){
+    L.circleMarker(s.ll, {radius:6, color:'#ffffff', fillColor:'#e67e22', fillOpacity:1, weight:2})
+      .addTo(m).bindTooltip(s.t, {sticky:true});
+  }
+
+  // ── 전체 지도 ──
+  days.forEach(function(d){ drawDayMarkers(map, d); });
+  mainSpots.forEach(function(s){ L.marker(s[0]).addTo(map).bindPopup('<b>'+s[1]+'</b>'); });
+  candSpots.forEach(function(s){ drawCand(map, s); });
+  foodSpots.forEach(function(s){ drawFood(map, s); });
+
+  // ── 일자별 미니 지도 ──
+  var dayMaps = [];
+  days.forEach(function(d, i){
+    var dayNo = i + 1;
+    var el = document.getElementById('dmap' + dayNo);
+    if(!el){ dayMaps.push(null); return; }
+    var m = L.map('dmap' + dayNo, {scrollWheelZoom:false});
+    addTiles(m);
+    var pts = drawDayMarkers(m, d).slice();
+    candSpots.forEach(function(s){ if(s.d.indexOf(dayNo) !== -1){ drawCand(m, s); pts.push(s.ll); } });
+    foodSpots.forEach(function(s){ if(s.d.indexOf(dayNo) !== -1){ drawFood(m, s); pts.push(s.ll); } });
+    m.fitBounds(L.latLngBounds(pts), {padding:[24,24]});
+    dayMaps.push(m);
+  });
+
+  // ── 주행 경로 (전체 지도 + 해당 일자 지도에 동시 표시) ──
+  days.forEach(function(d, i){
+    var targets = [map];
+    if(dayMaps[i]) targets.push(dayMaps[i]);
+    drawRoute(d, targets);
+  });
+</script>
+</body>
+</html>
